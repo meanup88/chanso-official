@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const output = 'dist';
+const site = new URL((process.env.SITE_URL ?? 'http://localhost/').replace(/\/?$/, '/'));
+const files = readdirSync(output, { recursive: true, withFileTypes: true }).filter((file) => file.isFile());
+const pages = files.filter((file) => file.name.endsWith('.html'));
+assert.ok(pages.length >= 20, 'All expected routes and the error page must be rendered');
+const titles = new Set();
+let references = 0;
+
+for (const file of files) {
+  assert.ok(!/\.(?:pdf|docx|xlsx|zip|env|pem|key)$/i.test(file.name), `Private document type in output: ${file.name}`);
+}
+
+for (const page of pages) {
+  const filename = join(page.parentPath, page.name);
+  const source = readFileSync(filename, 'utf8');
+  assert.equal([...source.matchAll(/<h1(?:\s[^>]*)?>/g)].length, 1, `Expected one h1 in ${filename}`);
+  const title = source.match(/<title>(.*?)<\/title>/)?.[1];
+  assert.ok(title && !titles.has(title), `Missing or duplicate title in ${filename}`);
+  titles.add(title);
+  assert.ok(source.includes('name="description"'), `Description missing in ${filename}`);
+  assert.ok(source.includes('property="og:title"'), `Open Graph title missing in ${filename}`);
+  if (process.env.SITE_URL && page.name !== '404.html') {
+    const canonical = source.match(/rel="canonical" href="([^"]+)"/)?.[1];
+    assert.ok(canonical?.startsWith(site.href), `Canonical missing in ${filename}`);
+  }
+  assert.ok(!/(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16})/.test(source), `Potential secret in ${filename}`);
+  for (const [, value] of source.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
+    if (!value.startsWith('/')) continue;
+    const target = new URL(value, site);
+    assert.ok(target.pathname.startsWith(site.pathname), `Incorrect base for ${value} in ${filename}`);
+    const relative = decodeURIComponent(target.pathname.slice(site.pathname.length));
+    assert.ok(existsSync(join(output, relative.endsWith('/') || relative === '' ? `${relative}index.html` : relative)), `Missing local resource ${value} in ${filename}`);
+    references += 1;
+  }
+}
+
+if (process.env.SITE_URL) {
+  const sitemap = readFileSync(join(output, 'sitemap.xml'), 'utf8');
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, pages.length - 1, 'Sitemap must list every indexable page');
+  assert.ok(readFileSync(join(output, 'robots.txt'), 'utf8').includes(new URL('sitemap.xml', site).href));
+}
+
+console.log(`Checked ${pages.length} HTML pages and ${references} local links or assets at base ${site.pathname}`);
