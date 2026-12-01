@@ -35,7 +35,15 @@ function metadata(route: (typeof routes)[number]) {
     sameAs: contact.links.filter((link) => link.label === 'LinkedIn').map((link) => link.url),
   };
 
-  const schema = route.kind === 'home' ? organisation : project?.book ? {
+  const website = {
+    '@type': 'WebSite',
+    '@id': origin ? new URL('#website', origin).href : undefined,
+    name: company.name,
+    url: origin?.href,
+    publisher: organisation['@id'] ? { '@id': organisation['@id'] } : organisation,
+  };
+
+  const schema = route.kind === 'home' ? { '@graph': [organisation, website] } : project?.book ? {
     '@type': 'Book', name: project.title, description: project.description,
     author: { '@type': 'Person', name: project.book.author },
     bookFormat: 'https://schema.org/EBook',
