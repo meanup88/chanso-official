@@ -1,4 +1,5 @@
 import { divisions } from './data/company';
+import { captioncraft } from './data/captioncraft';
 import { projects } from './data/projects';
 
 type Route = {
@@ -6,13 +7,15 @@ type Route = {
   name: string;
   title?: string;
   description: string;
-  kind: 'home' | 'divisions' | 'website-development' | 'regional-services' | 'work' | 'research' | 'clients' | 'about' | 'credentials' | 'contact' | 'division' | 'project' | 'missing';
+  kind: 'home' | 'divisions' | 'website-development' | 'regional-services' | 'software' | 'captioncraft' | 'work' | 'research' | 'clients' | 'about' | 'credentials' | 'contact' | 'division' | 'project' | 'missing';
   indexable?: false;
   service?: string;
 };
 
 export const websiteDevelopmentPath = 'divisions/technologies/web-development/';
 export const regionalServicesPath = 'services/';
+export const softwarePath = 'software/';
+export const captioncraftPath = `${softwarePath}captioncraft/`;
 
 const divisionMetadata: Record<(typeof divisions)[number]['id'], { title: string; service?: string }> = {
   technologies: { title: 'Software & Web App Development in Nagpur', service: 'Custom software and web application development' },
@@ -27,6 +30,8 @@ export const routes: Route[] = [
   { path: 'divisions/', kind: 'divisions', name: 'Divisions', description: 'Explore the five CHANSO divisions, from web development and digital marketing in Nagpur to AI research, independent games and publishing.' },
   { path: websiteDevelopmentPath, kind: 'website-development', name: 'Website development', title: 'Website Development in Nagpur', service: 'Website development', description: 'CHANSO builds responsive business and portfolio websites in Nagpur. Explore what goes into planning, building and maintaining a website for your organisation.' },
   { path: regionalServicesPath, kind: 'regional-services', name: 'Services in Vidarbha', title: 'Digital Services in Nagpur & Vidarbha', description: 'Explore website development, software and digital marketing for businesses across Vidarbha. CHANSO is based in Nagpur and collaborates remotely.' },
+  { path: softwarePath, kind: 'software', name: 'Software', title: 'CHANSO Software – Desktop Products', description: 'Explore CHANSO Software, the CHANSO product division behind CaptionCraft desktop caption editing software for Windows.' },
+  { path: captioncraftPath, kind: 'captioncraft', name: captioncraft.name, title: 'CaptionCraft – Desktop Caption Editor for Windows', description: captioncraft.description },
   { path: 'work/', kind: 'work', name: 'Portfolio', title: 'Portfolio & Case Studies', description: 'Browse CHANSO projects and practice showcases, including the DemonKlin concept website, the DARKSIDE digital edition and game prototypes.' },
   { path: 'research/', kind: 'research', name: 'Research & Innovation', description: 'Explore CHANSO’s research interests in artificial intelligence, machine learning, automation, game technology and conceptual research.' },
   { path: 'clients/', kind: 'clients', name: 'Clients & Collaborations', description: 'Discover the ways CHANSO works with businesses, independent creators and publishing partners.' },

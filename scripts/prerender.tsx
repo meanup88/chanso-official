@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { renderToString } from 'react-dom/server';
 import App from '../src/App';
+import { captioncraft, getCaptionCraftRelease } from '../src/data/captioncraft';
 import { company, contact, serviceArea } from '../src/data/company';
 import { projects } from '../src/data/projects';
 import { breadcrumbsFor, notFound, pageTitle, routes } from '../src/routes';
@@ -70,6 +71,27 @@ function structuredData(route: (typeof routes)[number], site: URL) {
       '@type': 'ListItem', position: index + 1, name: crumb.name, item: new URL(crumb.path, site).href,
     })),
   }];
+
+  if (route.kind === 'captioncraft') {
+    const release = getCaptionCraftRelease();
+    graph.push({
+      '@type': 'SoftwareApplication',
+      '@id': `${canonical}#application`,
+      name: captioncraft.name,
+      description: captioncraft.description,
+      applicationCategory: 'MultimediaApplication',
+      operatingSystem: 'Windows',
+      processorRequirements: 'x64',
+      softwareVersion: release?.version ?? captioncraft.candidateVersion,
+      creativeWorkStatus: release ? 'Released' : 'Internal release candidate',
+      image: new URL(`assets/${captioncraft.icon}`, site).href,
+      screenshot: captioncraft.screenshots.map((screenshot) => new URL(`assets/${screenshot.file}`, site).href),
+      publisher: organisation,
+      releaseNotes: new URL('#release-notes', canonical).href,
+      url: canonical,
+      downloadUrl: release?.downloadUrl,
+    });
+  }
 
   if (route.service) {
     graph.push({

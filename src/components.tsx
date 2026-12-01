@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BookOpen, BrainCircuit, ChevronDown, CircuitBoard, CodeXml, Gamepad2, Github, MapPin, Menu, Moon, Radio, Sun, X } from 'lucide-react';
 import { company, contact, divisions } from './data/company';
-import { regionalServicesPath } from './routes';
+import { captioncraft } from './data/captioncraft';
+import { regionalServicesPath, softwarePath } from './routes';
 import type { Division } from './data/company';
 import type { Client } from './data/clients';
 import type { Project, Visual } from './data/projects';
@@ -27,7 +28,7 @@ export function Brand({ base }: { base: string }) {
 }
 
 const nav = [
-  ['Divisions', 'divisions/'], ['Portfolio', 'work/'], ['Research', 'research/'],
+  ['Divisions', 'divisions/'], ['Software', softwarePath], ['Portfolio', 'work/'], ['Research', 'research/'],
   ['About', 'about/'], ['Clients', 'clients/'],
 ];
 
@@ -78,7 +79,7 @@ export function Footer({ base }: { base: string }) {
     <div className="wrap">
       <div className="footer-grid">
         <div className="footer-brand"><Brand base={base} /><p>{company.tagline}</p><span><MapPin size={15} aria-hidden="true" /> {company.location}</span></div>
-        <div><h2>Explore</h2><a href={base + 'work/'}>Portfolio</a><a href={base + 'research/'}>Research & innovation</a><a href={base + 'clients/'}>Clients & collaborations</a></div>
+        <div><h2>Explore</h2><a href={base + softwarePath}>CHANSO Software</a><a href={base + 'work/'}>Portfolio</a><a href={base + 'research/'}>Research & innovation</a><a href={base + 'clients/'}>Clients & collaborations</a></div>
         <div><h2>Company</h2><a href={base + 'about/'}>About CHANSO</a><a href={base + regionalServicesPath}>Services in Vidarbha</a><a href={base + 'enterprise/'}>Enterprise credentials</a><a href={base + 'contact/'}>Contact</a></div>
         {!!contact.links.length && <div><h2>Follow</h2>{contact.links.map((link) => <a key={link.url} href={link.url}>{link.label === 'GitHub' && <Github size={16} aria-hidden="true" />}{link.label}</a>)}</div>}
       </div>
@@ -176,7 +177,9 @@ export function EnquiryForm({ defaultService }: { defaultService?: string }) {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const email = contact.email;
-  const mailto = email && draft ? `mailto:${email}?subject=${encodeURIComponent('CHANSO project enquiry')}&body=${encodeURIComponent(draft)}` : undefined;
+  const productSupport = defaultService === captioncraft.supportLabel;
+  const subject = productSupport ? captioncraft.supportLabel : 'CHANSO project enquiry';
+  const mailto = email && draft ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(draft)}` : undefined;
 
   async function copyDraft() {
     try {
@@ -194,26 +197,27 @@ export function EnquiryForm({ defaultService }: { defaultService?: string }) {
     const message = [
       `Name: ${fields.get('name')}`, `Email: ${fields.get('email')}`,
       `Service: ${fields.get('service')}`, fields.get('budget') ? `Budget: ${fields.get('budget')}` : '',
-      '', 'Project description:', String(fields.get('description')),
+      '', productSupport ? 'Issue details:' : 'Project description:', String(fields.get('description')),
     ].filter((line, index) => index !== 3 || line).join('\n');
     setDraft(message);
     setCopied(false);
     setCopyFailed(false);
   }}>
-    <h2>Project details</h2>
+    <h2>{productSupport ? captioncraft.supportLabel : 'Project details'}</h2>
     <p>{email ? 'Prepare an email in your email app. You can review it before sending.' : 'Prepare and copy a project brief. The form keeps your details on this page.'}</p>
     <div className="form-row"><label>Your name<input name="name" autoComplete="name" maxLength={100} required /></label><label>Email address<input name="email" type="email" autoComplete="email" maxLength={150} required /></label></div>
     <div className="form-row">
       <label>Service<span className="select-wrap"><select name="service" defaultValue={defaultService ?? ''} required>
         <option value="" disabled>Select a service</option>
         {divisions.map((division) => <option key={division.id} value={division.name}>{division.title}</option>)}
+        <option>{captioncraft.supportLabel}</option>
         <option>Creative collaboration</option><option>Other</option>
       </select><ChevronDown aria-hidden="true" size={16} /></span></label>
-      <label>Budget <span className="optional">(optional)</span><span className="select-wrap"><select name="budget" defaultValue="">
+      {!productSupport && <label>Budget <span className="optional">(optional)</span><span className="select-wrap"><select name="budget" defaultValue="">
         <option value="">Select a range</option><option>Under ₹25,000</option><option>₹25,000–₹75,000</option><option>₹75,000–₹2,00,000</option><option>Above ₹2,00,000</option><option>To be discussed</option>
-      </select><ChevronDown aria-hidden="true" size={16} /></span></label>
+      </select><ChevronDown aria-hidden="true" size={16} /></span></label>}
     </div>
-    <label>Project description<textarea name="description" rows={5} maxLength={1700} required /></label>
+    <label>{productSupport ? 'Issue details' : 'Project description'}<textarea name="description" rows={5} maxLength={1700} required /></label>
     <button className="button button-primary" type="submit">{email ? 'Prepare email draft' : 'Prepare brief'}</button>
     {draft && <div className="draft">
       <label>Your project brief<textarea readOnly value={draft} rows={6} /></label>

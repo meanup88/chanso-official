@@ -13,6 +13,7 @@ CHANSO is an independent technology and creative enterprise in Nagpur, Maharasht
 | Division | Focus |
 | --- | --- |
 | CHANSO Technologies | Websites, custom web applications and software solutions |
+| CHANSO Software | CHANSO desktop products, including CaptionCraft for Windows |
 | CHANSO Digital | Social media management, digital marketing and brand identity |
 | CHANSO AI Labs | Research in AI, machine learning and intelligent automation |
 | CHANSO Game Studios | Independent games, prototypes and interactive storytelling |
@@ -57,6 +58,16 @@ npm run preview
 5. Run the local checks and review the affected pages before pushing.
 
 The enquiry form generates a draft in the visitor’s email application. A visitor can review and send the draft from their email application or copy the prepared text.
+
+## CaptionCraft distribution
+
+The [CaptionCraft product page](https://chanso.in/software/captioncraft/) uses two screenshots captured from the application with a synthetic demonstration clip and subtitles. Product support uses the CHANSO Assistant help section and the CaptionCraft option in the existing contact form.
+
+Use the [CaptionCraft Releases repository](https://github.com/meanup88/captioncraft-releases) for approved release artifacts. Keep the application source and internal builds in their private workspace. The website repository contains product copy, screenshots and the release record.
+
+1. Qualify the exact Windows x64 portable ZIP on clean Windows. Verify launch, input and exported-video playback, and the package’s security and distribution reviews. Finalise the application license and the exact third-party notices and any required source information.
+2. Compute the SHA-256 of the approved ZIP with `Get-FileHash -Algorithm SHA256`. Name it `CaptionCraft-<version>-Windows-x64.zip`. Publish the approved ZIP, release notes, and required notices on tag `v<version>` in the distribution repository.
+3. Verify the public URL using a fresh download and compare its SHA-256 to the approved ZIP. Set the published release record in `src/data/captioncraft.ts` with the version, hash and completed checks, then run the site checks and deploy. The page shows the ZIP link and checksum once the record passes validation.
 
 ## Deployment
 

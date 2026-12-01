@@ -8,7 +8,7 @@ const site = new URL((process.env.SITE_URL ?? 'http://localhost/').replace(/\/?$
 const socialImage = new URL('assets/branding/social-card.png', site).href;
 const files = readdirSync(output, { recursive: true, withFileTypes: true }).filter((file) => file.isFile());
 const pages = files.filter((file) => file.name.endsWith('.html'));
-assert.ok(pages.length >= 23, 'All expected routes and the error page must be rendered');
+assert.ok(pages.length >= 25, 'All expected routes and the error page must be rendered');
 assert.equal(readFileSync(join(output, 'CNAME'), 'utf8').trimEnd(), 'chanso.in', 'Unexpected custom domain in CNAME');
 const titles = new Set();
 const descriptions = new Set();
@@ -17,7 +17,7 @@ const pageLinks = new Map();
 let references = 0;
 
 for (const file of files) {
-  assert.ok(!/\.(?:pdf|docx|xlsx|zip|env|pem|key)$/i.test(file.name), `Private document type in output: ${file.name}`);
+  assert.ok(!/\.(?:pdf|docx|xlsx|zip|exe|msi|dll|env|pem|key)$/i.test(file.name), `Private document or release artifact in output: ${file.name}`);
 }
 
 for (const page of pages) {
@@ -91,7 +91,7 @@ if (process.env.SITE_URL) {
   assert.deepEqual(sitemapUrls.sort(), canonicalUrls.sort(), 'Sitemap must match all canonical page URLs');
   const robots = readFileSync(join(output, 'robots.txt'), 'utf8');
   assert.ok(robots.includes(new URL('sitemap.xml', site).href) && !/^Disallow:\s*\S/m.test(robots));
-  for (const path of ['divisions/technologies/web-development/', 'services/']) {
+  for (const path of ['divisions/technologies/web-development/', 'services/', 'software/', 'software/captioncraft/']) {
     assert.ok(sitemapUrls.includes(new URL(path, site).href), `Required indexable route missing: ${path}`);
   }
   const reachable = new Set([site.href]);

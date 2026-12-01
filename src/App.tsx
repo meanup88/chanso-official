@@ -5,12 +5,14 @@ import {
   Footer, Header, Heading, PageIntro, ProjectCard, ProjectImage, ResearchIllustration, divisionIcons,
 } from './components';
 import { clientGroups, clients } from './data/clients';
+import { captioncraft } from './data/captioncraft';
 import { company, contact, divisions, nicActivities, researchAreas } from './data/company';
 import type { Division } from './data/company';
 import { categories, projects } from './data/projects';
 import type { Project } from './data/projects';
 import { RegionalServices, WebsiteDevelopment } from './Services';
-import { breadcrumbsFor, getRoute, pageTitle, regionalServicesPath, websiteDevelopmentPath } from './routes';
+import { CaptionCraft, Software } from './Software';
+import { breadcrumbsFor, getRoute, pageTitle, regionalServicesPath, softwarePath, websiteDevelopmentPath } from './routes';
 
 function Home({ base }: { base: string }) {
   return <>
@@ -68,6 +70,7 @@ function Divisions({ base }: { base: string }) {
       <div className="division-overview">{divisions.map((division) => <article key={division.id} className={`panel tone-${division.tone}`}>
         <h2>CHANSO {division.name}</h2><p>{division.summary}</p><a className="text-link" href={`${base}divisions/${division.id}/`}>Explore {division.name}</a>
       </article>)}</div>
+      <article className="panel ancillary"><h2>{captioncraft.division}</h2><p>Our product division develops desktop software, including CaptionCraft for Windows.</p><a className="text-link" href={base + softwarePath}>Explore CHANSO Software</a></article>
     </section>
     <ContactBanner base={base} />
   </>;
@@ -204,7 +207,7 @@ function About({ base }: { base: string }) {
     <PageIntro label="About us" title="Technology with a creative practice.">CHANSO is an emerging Indian enterprise building digital products and developing original creative work from Nagpur.</PageIntro>
     <div className="wrap content-section">
       <section className="panel about-profile">
-        <div><Eyebrow>Our story</Eyebrow><h2>Independent by design.</h2><p>Led by {company.proprietor}, CHANSO is a sole proprietorship working across software, digital marketing, artificial intelligence, game development and publishing. Its five divisions cover both practical services for businesses and original projects in games and fiction.</p><a className="text-link" href={base + regionalServicesPath}>See how we work across Vidarbha</a></div>
+        <div><Eyebrow>Our story</Eyebrow><h2>Independent by design.</h2><p>Led by {company.proprietor}, CHANSO is a sole proprietorship working across software, digital marketing, artificial intelligence, game development and publishing. Its divisions cover services for businesses, original games and fiction, and desktop software products.</p><a className="text-link" href={base + regionalServicesPath}>See how we work across Vidarbha</a></div>
         <img src={asset(base, 'branding/seal-480.webp')} width="180" height="180" alt="Official CHANSO Technology Group seal" />
       </section>
       <div className="two-col ancillary"><section className="panel"><h2>Vision</h2><p>{company.vision}</p></section><section className="panel"><h2>Mission</h2><p>{company.mission}</p></section></div>
@@ -243,15 +246,22 @@ function Credentials() {
   </>;
 }
 
+function enquiryService(search: string) {
+  const serviceId = new URLSearchParams(search).get('service');
+  return serviceId === captioncraft.supportKey ? captioncraft.supportLabel : divisions.find((division) => division.id === serviceId)?.name;
+}
+
 function Contact({ base, search }: { base: string; search: string }) {
-  const [service, setService] = useState(() => divisions.find((division) => division.id === new URLSearchParams(search).get('service'))?.name);
+  const [service, setService] = useState(() => enquiryService(search));
   useEffect(() => {
-    const selected = divisions.find((division) => division.id === new URLSearchParams(window.location.search).get('service'))?.name;
+    const selected = enquiryService(window.location.search);
     if (selected) requestAnimationFrame(() => setService(selected));
   }, []);
 
   return <>
-    <PageIntro label="Business enquiries" title="Start a project.">Tell us what you’re working on, the kind of support you need and what you’d like to achieve.</PageIntro>
+    {service === captioncraft.supportLabel
+      ? <PageIntro label="CHANSO Assistant" title="Contact CaptionCraft support">Include your version, Windows version and the steps that led to the issue.</PageIntro>
+      : <PageIntro label="Business enquiries" title="Start a project.">Tell us what you’re working on, the kind of support you need and what you’d like to achieve.</PageIntro>}
     <div className="wrap content-section contact-layout">
       <EnquiryForm key={service} defaultService={service} />
       <aside className="panel contact-sidebar" aria-label="Business information">
@@ -276,6 +286,8 @@ export default function App({ pathname, base, search = '' }: { pathname: string;
     case 'divisions': content = <Divisions base={base} />; break;
     case 'website-development': content = <WebsiteDevelopment base={base} />; break;
     case 'regional-services': content = <RegionalServices base={base} />; break;
+    case 'software': content = <Software base={base} />; break;
+    case 'captioncraft': content = <CaptionCraft base={base} />; break;
     case 'division': {
       const division = divisions.find((item) => route.path === `divisions/${item.id}/`)!;
       content = <DivisionPage division={division} base={base} />;
