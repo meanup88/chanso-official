@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
@@ -20,6 +21,15 @@ for (const file of files) {
 for (const page of pages) {
   const filename = join(page.parentPath, page.name);
   const source = readFileSync(filename, 'utf8');
+  const policy = source.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+  const firstResource = source.search(/<(?:script|link)\b/);
+  assert.ok(policy && policy.index < firstResource, `CSP must precede scripts and links in ${filename}`);
+  const themeScript = source.match(/<script id="theme-init">([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(themeScript, `Missing theme initializer in ${filename}`);
+  const themeHash = createHash('sha256').update(themeScript.replace(/\r\n?/g, '\n')).digest('base64');
+  assert.ok(policy[1].includes(`script-src 'self' 'sha256-${themeHash}'`), `Incorrect theme script hash in ${filename}`);
+  assert.ok(!/'unsafe-(?:inline|eval)'/.test(policy[1]), `Overly permissive CSP in ${filename}`);
+  assert.ok(!/\b(?:src|srcset)="http:\/\//i.test(source), `Insecure resource in ${filename}`);
   assert.equal([...source.matchAll(/<h1(?:\s[^>]*)?>/g)].length, 1, `Expected one h1 in ${filename}`);
   const title = source.match(/<title>(.*?)<\/title>/)?.[1];
   assert.ok(title && !titles.has(title), `Missing or duplicate title in ${filename}`);

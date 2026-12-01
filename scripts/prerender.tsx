@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { renderToString } from 'react-dom/server';
@@ -10,6 +11,24 @@ const output = 'dist';
 const origin = process.env.SITE_URL ? new URL(process.env.SITE_URL.replace(/\/?$/, '/')) : undefined;
 const base = origin?.pathname ?? '/';
 const template = await readFile(join(output, 'index.html'), 'utf8');
+const themeScript = template.match(/<script id="theme-init">([\s\S]*?)<\/script>/)?.[1];
+
+if (!themeScript || !template.includes('<!-- site-security -->')) {
+  throw new Error('The production template is missing the theme script or CSP placement marker');
+}
+
+const themeHash = createHash('sha256').update(themeScript.replace(/\r\n?/g, '\n')).digest('base64');
+const contentSecurityPolicy = [
+  "default-src 'none'",
+  `script-src 'self' 'sha256-${themeHash}'`,
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "base-uri 'none'",
+  "object-src 'none'",
+  "form-action 'none'",
+].join('; ');
 
 function escape(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
@@ -93,6 +112,7 @@ for (const route of [...routes, notFound]) {
   const file = join(output, route.kind === 'missing' ? '404.html' : route.path, route.kind === 'missing' ? '' : 'index.html');
   const markup = renderToString(<App pathname={base + route.path} base={base} />);
   const html = template
+    .replace('<!-- site-security -->', () => `<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy}">`)
     .replace(/<!-- site-metadata -->\s*<title>[^<]+<\/title>/, () => metadata(route))
     .replace('<div id="root"></div>', () => `<div id="root">${markup}</div>`);
   await mkdir(dirname(file), { recursive: true });
