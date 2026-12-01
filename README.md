@@ -6,7 +6,7 @@
 
 CHANSO is an independent technology and creative enterprise in Nagpur, Maharashtra, India. We build web applications, help businesses develop their digital presence, explore emerging technologies, and develop original games and fiction.
 
-[Official domain](https://chanso.in/) · [GitHub Pages address](https://meanup88.github.io/chanso-official/) · [GitHub repository](https://github.com/meanup88/chanso-official)
+[Official website](https://chanso.in/) · [GitHub repository](https://github.com/meanup88/chanso-official)
 
 ## Business divisions
 
@@ -64,7 +64,7 @@ In GitHub, set **Settings → Pages → Build and deployment → Source** to **G
 
 The workflow reads the active site URL from GitHub Pages and passes it as `SITE_URL`. The build uses its path for assets and direct navigation, pre-renders every route, and generates canonical links, social metadata, the sitemap and robots directives.
 
-The official domain is `chanso.in`. Vite copies `public/CNAME` to the published directory. For Actions deployments, configure the custom domain in **Settings → Pages**. Build and redeploy after the setting changes so the site uses root paths. To test the custom-domain build locally, set `SITE_URL=https://chanso.in/` before running build, check and preview.
+The primary website is `https://chanso.in/`. With the custom domain set in **Settings → Pages**, the Actions build serves routes and assets from `/`. Vite also copies `public/CNAME` to the published directory. To test the production paths and metadata locally, set `SITE_URL=https://chanso.in/` before running build, check and preview.
 
 ## Enterprise registration
 

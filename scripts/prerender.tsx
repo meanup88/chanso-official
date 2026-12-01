@@ -63,6 +63,8 @@ function metadata(route: (typeof routes)[number]) {
     `<meta property="og:type" content="${project?.book ? 'book' : 'website'}">`,
     '<meta property="og:locale" content="en_IN">',
     '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:title" content="${title}">`,
+    `<meta name="twitter:description" content="${description}">`,
   ];
 
   if (route.kind === 'missing' || !origin) tags.push('<meta name="robots" content="noindex">');
@@ -70,7 +72,16 @@ function metadata(route: (typeof routes)[number]) {
     tags.push(`<link rel="canonical" href="${escape(canonical)}">`, `<meta property="og:url" content="${escape(canonical)}">`);
   }
   if (preview) {
-    tags.push(`<meta property="og:image" content="${escape(preview)}">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', '<meta property="og:image:alt" content="CHANSO Technology Group with its dragon and enterprise seal">');
+    const previewUrl = escape(preview);
+    const previewAlt = 'CHANSO Technology Group with its dragon and enterprise seal';
+    tags.push(
+      `<meta property="og:image" content="${previewUrl}">`,
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      `<meta property="og:image:alt" content="${previewAlt}">`,
+      `<meta name="twitter:image" content="${previewUrl}">`,
+      `<meta name="twitter:image:alt" content="${previewAlt}">`,
+    );
   }
   if (schema) {
     tags.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c')}</script>`);

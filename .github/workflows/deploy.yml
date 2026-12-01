@@ -34,6 +34,8 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           test -n "$SITE_URL"
+          # Pages can report an HTTP URL while the custom-domain certificate is pending.
+          export SITE_URL="https://${SITE_URL#*://}"
           npm run build
           npm run check:site
       - uses: actions/upload-pages-artifact@v4

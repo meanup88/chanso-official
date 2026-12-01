@@ -4,6 +4,7 @@ import { dirname, join, relative } from 'node:path';
 
 const output = 'dist';
 const site = new URL((process.env.SITE_URL ?? 'http://localhost/').replace(/\/?$/, '/'));
+const socialImage = new URL('assets/branding/social-card.png', site).href;
 const files = readdirSync(output, { recursive: true, withFileTypes: true }).filter((file) => file.isFile());
 const pages = files.filter((file) => file.name.endsWith('.html'));
 assert.ok(pages.length >= 20, 'All expected routes and the error page must be rendered');
@@ -30,6 +31,8 @@ for (const page of pages) {
     const expected = new URL(directory ? `${directory}/` : '', site).href;
     assert.ok(source.includes(`rel="canonical" href="${expected}"`), `Incorrect canonical in ${filename}`);
     assert.ok(source.includes(`property="og:url" content="${expected}"`), `Incorrect Open Graph URL in ${filename}`);
+    assert.ok(source.includes(`property="og:image" content="${socialImage}"`), `Incorrect Open Graph image in ${filename}`);
+    assert.ok(source.includes(`name="twitter:image" content="${socialImage}"`), `Incorrect X card image in ${filename}`);
     canonicalUrls.push(expected);
   }
   assert.ok(!/(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16})/.test(source), `Potential secret in ${filename}`);
