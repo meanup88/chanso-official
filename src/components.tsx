@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BookOpen, BrainCircuit, ChevronDown, CircuitBoard, CodeXml, Gamepad2, Github, MapPin, Menu, Moon, Radio, Sun, X } from 'lucide-react';
 import { company, contact, divisions } from './data/company';
+import { regionalServicesPath } from './routes';
 import type { Division } from './data/company';
 import type { Client } from './data/clients';
 import type { Project, Visual } from './data/projects';
@@ -78,7 +79,7 @@ export function Footer({ base }: { base: string }) {
       <div className="footer-grid">
         <div className="footer-brand"><Brand base={base} /><p>{company.tagline}</p><span><MapPin size={15} aria-hidden="true" /> {company.location}</span></div>
         <div><h2>Explore</h2><a href={base + 'work/'}>Portfolio</a><a href={base + 'research/'}>Research & innovation</a><a href={base + 'clients/'}>Clients & collaborations</a></div>
-        <div><h2>Company</h2><a href={base + 'about/'}>About CHANSO</a><a href={base + 'enterprise/'}>Enterprise credentials</a><a href={base + 'contact/'}>Contact</a></div>
+        <div><h2>Company</h2><a href={base + 'about/'}>About CHANSO</a><a href={base + regionalServicesPath}>Services in Vidarbha</a><a href={base + 'enterprise/'}>Enterprise credentials</a><a href={base + 'contact/'}>Contact</a></div>
         {!!contact.links.length && <div><h2>Follow</h2>{contact.links.map((link) => <a key={link.url} href={link.url}>{link.label === 'GitHub' && <Github size={16} aria-hidden="true" />}{link.label}</a>)}</div>}
       </div>
       <div className="footer-bottom"><span>{company.copyright}</span><span>Independent enterprise · Nagpur, India</span></div>
@@ -115,7 +116,7 @@ export function DragonArt({ base }: { base: string }) {
     <div className="art-cross art-cross-a" />
     <div className="art-cross art-cross-b" />
     <div className="facet facet-a" /><div className="facet facet-b" /><div className="facet facet-c" /><div className="facet facet-d" />
-    <img className="dragon" src={asset(base, 'branding/dragon.webp')} srcSet={`${asset(base, 'branding/dragon-480.webp')} 480w, ${asset(base, 'branding/dragon.webp')} 820w`} sizes="(max-width: 590px) 65vw, 43vw" width="820" height="820" alt="" fetchPriority="high" />
+    <img className="dragon" src={asset(base, 'branding/dragon.webp')} srcSet={`${asset(base, 'branding/dragon-480.webp')} 480w, ${asset(base, 'branding/dragon.webp')} 820w`} sizes="(max-width: 590px) min(65vw, 295px), min(43vw, 569px)" width="820" height="820" alt="" fetchPriority="high" />
   </div>;
 }
 

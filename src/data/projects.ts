@@ -30,6 +30,7 @@ export type Project = {
   website?: string;
   repository?: string;
   purchase?: string;
+  indexable?: false;
   book?: { format: string; author: string; bio: string; availability: string; adaptation: string };
 };
 
@@ -37,7 +38,7 @@ export const projects: Project[] = [
   {
     id: 'demonklin', title: 'DemonKlin', categories: ['Gaming', 'Web Development'],
     summary: 'An original dark fantasy MMORPG concept and its dedicated portfolio website.',
-    description: 'DemonKlin explores a dark fantasy online world where each player’s role matters. The concept website introduces the setting, class identities and a proposed PC-first prototype. Creator Anup Meshram also leads CHANSO.',
+    description: 'DemonKlin is an original dark fantasy MMORPG concept by Anup Meshram. Its responsive website gives readers a way to explore the setting, class identities and a proposed PC-first prototype. The live site and source repository show how a dedicated project website can present a creative concept at the pre-production stage.',
     status: 'Concept / pre-production', tone: 'ember', creator: 'Anup Meshram',
     technologies: ['HTML', 'CSS', 'JavaScript'],
     website: 'https://meanup88.github.io/demonklin-game-portfolio/',
@@ -81,7 +82,7 @@ export const projects: Project[] = [
     id: 'loop-shift', title: 'Loop//Shift', categories: ['Gaming'],
     summary: 'An independent creative project in the CHANSO portfolio.',
     description: 'Loop//Shift is an independent creative project. Its design brief and development milestones are under review.',
-    status: 'Details in review', tone: 'violet',
+    status: 'Details in review', tone: 'violet', indexable: false,
     objectives: [],
   },
   {

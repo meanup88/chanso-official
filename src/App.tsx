@@ -9,7 +9,8 @@ import { company, contact, divisions, nicActivities, researchAreas } from './dat
 import type { Division } from './data/company';
 import { categories, projects } from './data/projects';
 import type { Project } from './data/projects';
-import { getRoute, pageTitle } from './routes';
+import { RegionalServices, WebsiteDevelopment } from './Services';
+import { breadcrumbsFor, getRoute, pageTitle, regionalServicesPath, websiteDevelopmentPath } from './routes';
 
 function Home({ base }: { base: string }) {
   return <>
@@ -19,8 +20,8 @@ function Home({ base }: { base: string }) {
         <div className="hero-copy">
           <Eyebrow>CHANSO Technology Group</Eyebrow>
           <h1>Build. Play.<br /><span>Sell. Innovate.</span></h1>
-          <p className="hero-lead">Where technology meets imagination.</p>
-          <p className="hero-description">We build digital experiences, develop intelligent solutions, create immersive worlds and transform ideas into meaningful products.</p>
+          <p className="hero-lead">Web development and digital marketing in Nagpur.</p>
+          <p className="hero-description">We build websites and software for businesses across Vidarbha, explore AI and create original games and fiction.</p>
           <div className="button-row"><a className="button button-primary" href={base + 'work/'}>Explore Our Work</a><a className="button button-secondary" href={base + 'contact/'}>Start a Project</a></div>
         </div>
         <div className="hero-location"><MapPin size={15} aria-hidden="true" /> Nagpur, Maharashtra, India <span aria-hidden="true" /> Est. 2026</div>
@@ -28,7 +29,9 @@ function Home({ base }: { base: string }) {
     </section>
     <section className="section-block divisions-home"><div className="wrap">
       <div className="section-top">
-        <Heading label="Our divisions" title={<>Five disciplines.<br /><span>One vision.</span></>}>From software and AI to gaming, digital marketing and storytelling, CHANSO brings technology and creativity together.</Heading>
+        <Heading label="Our divisions" title={<>Five disciplines.<br /><span>One vision.</span></>}>
+          Explore <a className="text-link inline-link" href={base + websiteDevelopmentPath}>website development</a>, software, marketing and creative work, or see how we work with <a className="text-link inline-link" href={base + regionalServicesPath}>businesses across Vidarbha</a>.
+        </Heading>
         <a className="button button-secondary" href={base + 'divisions/'}>Explore our divisions</a>
       </div>
       <div className="division-grid">{divisions.map((division) => <DivisionCard key={division.id} division={division} base={base} />)}</div>
@@ -59,7 +62,8 @@ function Home({ base }: { base: string }) {
 function Divisions({ base }: { base: string }) {
   return <>
     <PageIntro label="What we do" title="Our divisions">Five disciplines bring together software, marketing, applied research, independent games and publishing under the CHANSO brand.</PageIntro>
-    <section className="wrap content-section" aria-label="CHANSO divisions">
+    <section className="wrap content-section" aria-labelledby="division-list-heading">
+      <h2 className="visually-hidden" id="division-list-heading">CHANSO divisions</h2>
       <div className="division-grid">{divisions.map((division) => <DivisionCard key={division.id} division={division} base={base} />)}</div>
       <div className="division-overview">{divisions.map((division) => <article key={division.id} className={`panel tone-${division.tone}`}>
         <h2>CHANSO {division.name}</h2><p>{division.summary}</p><a className="text-link" href={`${base}divisions/${division.id}/`}>Explore {division.name}</a>
@@ -71,6 +75,13 @@ function Divisions({ base }: { base: string }) {
 
 function DivisionPage({ division, base }: { division: Division; base: string }) {
   const Icon = divisionIcons[division.id];
+  const examples = {
+    technologies: { path: websiteDevelopmentPath, label: 'Explore website development' },
+    digital: { path: 'work/digital-marketing/', label: 'View the social media marketing showcase' },
+    'ai-labs': { path: 'work/ai-exploration/', label: 'Read about applied AI exploration' },
+    'game-studios': { path: 'work/wild-pact/', label: 'See the Wild Pact prototype' },
+    publications: { path: 'work/darkside/', label: 'Explore DARKSIDE Volume 1' },
+  }[division.id];
   return <>
     <PageIntro label={`CHANSO ${division.name}`} title={division.title}>{division.summary}</PageIntro>
     <section className={`wrap content-section tone-${division.tone}`}>
@@ -80,6 +91,10 @@ function DivisionPage({ division, base }: { division: Division; base: string }) 
         <ul className="detail-list detail-columns">{division.services.map((service) => <li key={service}>{service}</li>)}</ul>
         <div className="button-row"><a className="button button-primary" href={`${base}contact/?service=${division.id}`}>Discuss a project</a><a className="button button-secondary" href={base + ('exploratory' in division ? 'research/' : 'work/')}>{'exploratory' in division ? 'Explore research' : 'View portfolio'}</a></div>
       </div>
+      <section className="panel ancillary">
+        <h2>{division.approach.title}</h2><p>{division.approach.text}</p>
+        <a className="text-link" href={base + examples.path}>{examples.label}</a>
+      </section>
     </section>
   </>;
 }
@@ -89,7 +104,8 @@ function Work({ base }: { base: string }) {
   const shown = category === 'All Projects' ? projects : projects.filter((project) => project.categories.includes(category));
   return <>
     <PageIntro label="Portfolio" title="Work across disciplines.">Explore our websites, campaign practice, game prototypes, original fiction and research.</PageIntro>
-    <section className="wrap content-section" aria-label="Projects">
+    <section className="wrap content-section" aria-labelledby="projects-heading">
+      <h2 className="visually-hidden" id="projects-heading">Projects and case studies</h2>
       <div className="filter-list" role="group" aria-label="Filter projects">{categories.map((item) => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
       <p className="filter-status" aria-live="polite">{shown.length} {shown.length === 1 ? 'project' : 'projects'}</p>
       <div className="project-grid">{shown.map((project) => <ProjectCard key={project.id} project={project} base={base} />)}</div>
@@ -99,11 +115,17 @@ function Work({ base }: { base: string }) {
 }
 
 function ProjectPage({ project, base }: { project: Project; base: string }) {
-  const linkToDemonKlin = project.id === 'web-development';
+  const relatedLinks: Record<string, { path: string; label: string }[]> = {
+    demonklin: [{ path: websiteDevelopmentPath, label: 'Explore website development' }, { path: 'divisions/game-studios/', label: 'Explore CHANSO Game Studios' }],
+    darkside: [{ path: 'divisions/publications/', label: 'Explore CHANSO Publications' }],
+    'wild-pact': [{ path: 'divisions/game-studios/', label: 'Explore CHANSO Game Studios' }],
+    'web-development': [{ path: 'work/demonklin/', label: 'See the DemonKlin website case study' }, { path: websiteDevelopmentPath, label: 'Explore website development' }],
+    'digital-marketing': [{ path: 'divisions/digital/', label: 'Explore digital and social media marketing' }],
+    'ai-exploration': [{ path: 'divisions/ai-labs/', label: 'Explore CHANSO AI Labs' }],
+  };
   return <>
     <PageIntro label={project.categories.join(' · ')} title={project.title}>{project.summary}</PageIntro>
     <div className="wrap content-section">
-      <a className="text-link back-link" href={base + 'work/'}>All projects</a>
       <div className={`detail-grid tone-${project.tone}`}>
         <figure className={`case-cover case-${project.id}`}>
           {project.cover ? <><ProjectImage visual={project.cover} base={base} eager /><figcaption>{project.cover.caption}</figcaption></> : <><AbstractArt /><figcaption>Abstract CHANSO brand artwork</figcaption></>}
@@ -121,7 +143,7 @@ function ProjectPage({ project, base }: { project: Project; base: string }) {
             {project.repository && <a className="button button-secondary" href={project.repository}>GitHub repository</a>}
             {project.purchase && <a className="button button-primary" href={project.purchase}>Find on Kindle</a>}
           </div>}
-          {linkToDemonKlin && <a className="text-link" href={base + 'work/demonklin/'}>See the DemonKlin website case study</a>}
+          {relatedLinks[project.id] && <div className="button-row">{relatedLinks[project.id].map((link) => <a key={link.path} className="text-link" href={base + link.path}>{link.label}</a>)}</div>}
         </section>
       </div>
       {(project.objectives.length > 0 || project.deliverables) && <div className="two-col ancillary">
@@ -182,7 +204,7 @@ function About({ base }: { base: string }) {
     <PageIntro label="About us" title="Technology with a creative practice.">CHANSO is an emerging Indian enterprise building digital products and developing original creative work from Nagpur.</PageIntro>
     <div className="wrap content-section">
       <section className="panel about-profile">
-        <div><Eyebrow>Our story</Eyebrow><h2>Independent by design.</h2><p>Led by {company.proprietor}, CHANSO is a sole proprietorship working across software, digital marketing, artificial intelligence, game development and publishing. Its five divisions cover both practical services for businesses and original projects in games and fiction.</p></div>
+        <div><Eyebrow>Our story</Eyebrow><h2>Independent by design.</h2><p>Led by {company.proprietor}, CHANSO is a sole proprietorship working across software, digital marketing, artificial intelligence, game development and publishing. Its five divisions cover both practical services for businesses and original projects in games and fiction.</p><a className="text-link" href={base + regionalServicesPath}>See how we work across Vidarbha</a></div>
         <img src={asset(base, 'branding/seal-480.webp')} width="180" height="180" alt="Official CHANSO Technology Group seal" />
       </section>
       <div className="two-col ancillary"><section className="panel"><h2>Vision</h2><p>{company.vision}</p></section><section className="panel"><h2>Mission</h2><p>{company.mission}</p></section></div>
@@ -221,7 +243,7 @@ function Credentials() {
   </>;
 }
 
-function Contact({ search }: { search: string }) {
+function Contact({ base, search }: { base: string; search: string }) {
   const [service, setService] = useState(() => divisions.find((division) => division.id === new URLSearchParams(search).get('service'))?.name);
   useEffect(() => {
     const selected = divisions.find((division) => division.id === new URLSearchParams(window.location.search).get('service'))?.name;
@@ -233,7 +255,7 @@ function Contact({ search }: { search: string }) {
     <div className="wrap content-section contact-layout">
       <EnquiryForm key={service} defaultService={service} />
       <aside className="panel contact-sidebar" aria-label="Business information">
-        <MapPin className="panel-icon" size={28} aria-hidden="true" /><h2>Based in Nagpur</h2><p>{company.location}</p>
+        <MapPin className="panel-icon" size={28} aria-hidden="true" /><h2>Based in Nagpur</h2><p>{company.location}. <a className="text-link inline-link" href={base + regionalServicesPath}>Available for remote work across Vidarbha.</a></p>
         {(contact.email || contact.whatsapp || contact.links.length > 0) && <div className="contact-links">
           {contact.email && <a href={`mailto:${contact.email}`}><Mail size={18} aria-hidden="true" />Email CHANSO</a>}
           {contact.whatsapp && <a href={`https://wa.me/${contact.whatsapp}`}><MessageCircle size={18} aria-hidden="true" />WhatsApp Business</a>}
@@ -252,6 +274,8 @@ export default function App({ pathname, base, search = '' }: { pathname: string;
   switch (route.kind) {
     case 'home': content = <Home base={base} />; break;
     case 'divisions': content = <Divisions base={base} />; break;
+    case 'website-development': content = <WebsiteDevelopment base={base} />; break;
+    case 'regional-services': content = <RegionalServices base={base} />; break;
     case 'division': {
       const division = divisions.find((item) => route.path === `divisions/${item.id}/`)!;
       content = <DivisionPage division={division} base={base} />;
@@ -267,9 +291,16 @@ export default function App({ pathname, base, search = '' }: { pathname: string;
     case 'clients': content = <Clients base={base} />; break;
     case 'about': content = <About base={base} />; break;
     case 'credentials': content = <Credentials />; break;
-    case 'contact': content = <Contact search={search} />; break;
+    case 'contact': content = <Contact base={base} search={search} />; break;
     case 'missing': content = <><PageIntro label="404" title="Page unavailable">The requested page may have moved.</PageIntro><div className="wrap content-section"><a className="button button-primary" href={base}>Return home</a></div></>; break;
   }
 
-  return <><Header base={base} path={route.path} /><main id="main" tabIndex={-1}>{content}</main><Footer base={base} /></>;
+  return <><Header base={base} path={route.path} /><main id="main" tabIndex={-1}>
+    {route.kind !== 'home' && route.kind !== 'missing' && <nav className="wrap breadcrumbs" aria-label="Breadcrumb">
+      <ol>{breadcrumbsFor(route).map((crumb) => <li key={crumb.path}>{crumb === route
+        ? <span aria-current="page">{crumb.name}</span>
+        : <a className="text-link" href={base + crumb.path}>{crumb.name}</a>}</li>)}</ol>
+    </nav>}
+    {content}
+  </main><Footer base={base} /></>;
 }

@@ -8,10 +8,12 @@ const site = new URL((process.env.SITE_URL ?? 'http://localhost/').replace(/\/?$
 const socialImage = new URL('assets/branding/social-card.png', site).href;
 const files = readdirSync(output, { recursive: true, withFileTypes: true }).filter((file) => file.isFile());
 const pages = files.filter((file) => file.name.endsWith('.html'));
-assert.ok(pages.length >= 20, 'All expected routes and the error page must be rendered');
+assert.ok(pages.length >= 23, 'All expected routes and the error page must be rendered');
 assert.equal(readFileSync(join(output, 'CNAME'), 'utf8').trimEnd(), 'chanso.in', 'Unexpected custom domain in CNAME');
 const titles = new Set();
+const descriptions = new Set();
 const canonicalUrls = [];
+const pageLinks = new Map();
 let references = 0;
 
 for (const file of files) {
@@ -20,6 +22,8 @@ for (const file of files) {
 
 for (const page of pages) {
   const filename = join(page.parentPath, page.name);
+  const directory = relative(output, dirname(filename)).replaceAll('\\', '/');
+  const pageUrl = new URL(directory ? `${directory}/` : '', site).href;
   const source = readFileSync(filename, 'utf8');
   const policy = source.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
   const firstResource = source.search(/<(?:script|link)\b/);
@@ -34,24 +38,49 @@ for (const page of pages) {
   const title = source.match(/<title>(.*?)<\/title>/)?.[1];
   assert.ok(title && !titles.has(title), `Missing or duplicate title in ${filename}`);
   titles.add(title);
-  assert.ok(source.includes('name="description"'), `Description missing in ${filename}`);
+  const description = source.match(/<meta name="description" content="([^"]+)">/)?.[1];
+  assert.ok(description && !descriptions.has(description), `Missing or duplicate description in ${filename}`);
+  descriptions.add(description);
   assert.ok(source.includes('property="og:title"'), `Open Graph title missing in ${filename}`);
+  const noindex = source.includes('name="robots" content="noindex"');
+  if (page.name === '404.html' || !process.env.SITE_URL) assert.ok(noindex, `Expected noindex in ${filename}`);
+  if (page.name === '404.html') assert.ok(!source.includes('rel="canonical"'), '404 must not declare a canonical URL');
   if (process.env.SITE_URL && page.name !== '404.html') {
-    const directory = relative(output, dirname(filename)).replaceAll('\\', '/');
-    const expected = new URL(directory ? `${directory}/` : '', site).href;
-    assert.ok(source.includes(`rel="canonical" href="${expected}"`), `Incorrect canonical in ${filename}`);
-    assert.ok(source.includes(`property="og:url" content="${expected}"`), `Incorrect Open Graph URL in ${filename}`);
+    assert.deepEqual([...source.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map(([, url]) => url), [pageUrl], `Incorrect canonical in ${filename}`);
+    assert.ok(source.includes(`property="og:url" content="${pageUrl}"`), `Incorrect Open Graph URL in ${filename}`);
     assert.ok(source.includes(`property="og:image" content="${socialImage}"`), `Incorrect Open Graph image in ${filename}`);
     assert.ok(source.includes(`name="twitter:image" content="${socialImage}"`), `Incorrect X card image in ${filename}`);
-    canonicalUrls.push(expected);
+    if (!noindex) {
+      const jsonLd = source.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
+      assert.ok(jsonLd, `Missing structured data in ${filename}`);
+      const data = JSON.parse(jsonLd);
+      assert.equal(data['@context'], 'https://schema.org');
+      if (directory === '') {
+        assert.deepEqual(data['@graph'].map((node) => node['@type']), ['Organization', 'WebSite']);
+      } else {
+        const crumbs = data['@graph'].find((node) => node['@type'] === 'BreadcrumbList')?.itemListElement;
+        assert.ok(crumbs?.length >= 2 && source.includes('aria-label="Breadcrumb"'), `Missing breadcrumb trail in ${filename}`);
+        assert.equal(crumbs[0].item, site.href);
+        assert.equal(crumbs.at(-1).item, pageUrl);
+        for (const [index, crumb] of crumbs.entries()) {
+          assert.equal(crumb['@type'], 'ListItem');
+          assert.equal(crumb.position, index + 1);
+          assert.ok(crumb.name && crumb.item.startsWith(site.href), `Invalid breadcrumb in ${filename}`);
+        }
+      }
+      canonicalUrls.push(pageUrl);
+    }
   }
   assert.ok(!/(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16})/.test(source), `Potential secret in ${filename}`);
-  for (const [, value] of source.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
+  const links = new Set();
+  pageLinks.set(pageUrl, links);
+  for (const [, attribute, value] of source.matchAll(/\b(src|href)="([^"]+)"/g)) {
     if (!value.startsWith('/')) continue;
     const target = new URL(value, site);
     assert.ok(target.pathname.startsWith(site.pathname), `Incorrect base for ${value} in ${filename}`);
     const relative = decodeURIComponent(target.pathname.slice(site.pathname.length));
     assert.ok(existsSync(join(output, relative.endsWith('/') || relative === '' ? `${relative}index.html` : relative)), `Missing local resource ${value} in ${filename}`);
+    if (attribute === 'href' && target.pathname.endsWith('/')) links.add(new URL(target.pathname, site).href);
     references += 1;
   }
 }
@@ -60,7 +89,16 @@ if (process.env.SITE_URL) {
   const sitemap = readFileSync(join(output, 'sitemap.xml'), 'utf8');
   const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
   assert.deepEqual(sitemapUrls.sort(), canonicalUrls.sort(), 'Sitemap must match all canonical page URLs');
-  assert.ok(readFileSync(join(output, 'robots.txt'), 'utf8').includes(new URL('sitemap.xml', site).href));
+  const robots = readFileSync(join(output, 'robots.txt'), 'utf8');
+  assert.ok(robots.includes(new URL('sitemap.xml', site).href) && !/^Disallow:\s*\S/m.test(robots));
+  for (const path of ['divisions/technologies/web-development/', 'services/']) {
+    assert.ok(sitemapUrls.includes(new URL(path, site).href), `Required indexable route missing: ${path}`);
+  }
+  const reachable = new Set([site.href]);
+  for (const pageUrl of reachable) {
+    for (const link of pageLinks.get(pageUrl) ?? []) reachable.add(link);
+  }
+  for (const url of sitemapUrls) assert.ok(reachable.has(url), `Sitemap URL is unreachable by links from the homepage: ${url}`);
 }
 
 console.log(`Checked ${pages.length} HTML pages and ${references} local links or assets at base ${site.pathname}`);
