@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BadgeCheck, BookOpen, CodeXml, FlaskConical, Gamepad2, Github, Handshake, Mail, MapPin, MessageCircle, Radio, Sparkles } from 'lucide-react';
 import {
-  AbstractArt, asset, ClientCard, ContactBanner, DivisionCard, DragonArt, EnquiryForm, Eyebrow,
+  AbstractArt, ChansoLogo, ClientCard, ContactBanner, DivisionCard, DragonArt, EnquiryForm, Eyebrow,
   Footer, Header, Heading, PageIntro, ProjectCard, ProjectImage, ResearchIllustration, divisionIcons,
 } from './components';
 import { clientGroups, clients } from './data/clients';
@@ -54,7 +54,7 @@ function Home({ base }: { base: string }) {
       </article>
     </div></section>
     <section className="credential-band"><div className="wrap">
-      <div className="credential-brand"><img src={asset(base, 'branding/seal-160.webp')} alt="Official CHANSO Technology Group seal" width="74" height="74" loading="lazy" /><div><Eyebrow>Enterprise credentials</Eyebrow><h2>Independent. Based in Nagpur.</h2><p>Udyam-registered micro enterprise · {company.registration}</p></div></div>
+      <div className="credential-brand"><ChansoLogo base={base} width={74} alt="CHANSO Dragon C logo" loading="lazy" /><div><Eyebrow>Enterprise credentials</Eyebrow><h2>Independent. Based in Nagpur.</h2><p>Udyam-registered micro enterprise · {company.registration}</p></div></div>
       <a className="button button-secondary" href={base + 'enterprise/'}>View registration</a>
     </div></section>
     <ContactBanner base={base} />
@@ -208,7 +208,7 @@ function About({ base }: { base: string }) {
     <div className="wrap content-section">
       <section className="panel about-profile">
         <div><Eyebrow>Our story</Eyebrow><h2>Independent by design.</h2><p>Led by {company.proprietor}, CHANSO is a sole proprietorship working across software, digital marketing, artificial intelligence, game development and publishing. Its divisions cover services for businesses, original games and fiction, and desktop software products.</p><a className="text-link" href={base + regionalServicesPath}>See how we work across Vidarbha</a></div>
-        <img src={asset(base, 'branding/seal-480.webp')} width="180" height="180" alt="Official CHANSO Technology Group seal" />
+        <ChansoLogo base={base} width={180} alt="CHANSO Dragon C logo" />
       </section>
       <div className="two-col ancillary"><section className="panel"><h2>Vision</h2><p>{company.vision}</p></section><section className="panel"><h2>Mission</h2><p>{company.mission}</p></section></div>
       <section className="panel ancillary"><h2>Core values</h2><ul className="detail-list detail-columns">{company.values.map((value) => <li key={value}>{value}</li>)}</ul></section>

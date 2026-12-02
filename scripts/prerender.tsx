@@ -48,7 +48,7 @@ function structuredData(route: (typeof routes)[number], site: URL) {
     foundingDate: '2026-11-11',
     address: { '@type': 'PostalAddress', addressLocality: serviceArea.city, addressRegion: serviceArea.state, addressCountry: 'IN' },
     url: site.href,
-    logo: new URL('assets/branding/seal-480.webp', site).href,
+    logo: new URL('assets/branding/dragon-c.webp', site).href,
     email: contact.email,
     sameAs: contact.links.filter((link) => link.label === 'LinkedIn').map((link) => link.url),
   };
@@ -123,7 +123,7 @@ function metadata(route: (typeof routes)[number]) {
   const title = escape(pageTitle(route));
   const description = escape(route.description);
   const canonical = origin ? new URL(route.path, origin).href : undefined;
-  const preview = origin ? new URL('assets/branding/social-card.png', origin).href : undefined;
+  const preview = origin ? new URL('assets/branding/dragon-c-social.png', origin).href : undefined;
   const project = projects.find((item) => route.path === `work/${item.id}/`);
   const tags = [
     `<title>${title}</title>`,
@@ -145,7 +145,7 @@ function metadata(route: (typeof routes)[number]) {
   }
   if (preview) {
     const previewUrl = escape(preview);
-    const previewAlt = 'CHANSO Technology Group with its dragon and enterprise seal';
+    const previewAlt = 'CHANSO Technology Group and its Dragon C logo';
     tags.push(
       `<meta property="og:image" content="${previewUrl}">`,
       '<meta property="og:image:width" content="1200">',

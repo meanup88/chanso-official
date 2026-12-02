@@ -5,11 +5,14 @@ import { dirname, join, relative } from 'node:path';
 
 const output = 'dist';
 const site = new URL((process.env.SITE_URL ?? 'http://localhost/').replace(/\/?$/, '/'));
-const socialImage = new URL('assets/branding/social-card.png', site).href;
+const socialImage = new URL('assets/branding/dragon-c-social.png', site).href;
 const files = readdirSync(output, { recursive: true, withFileTypes: true }).filter((file) => file.isFile());
 const pages = files.filter((file) => file.name.endsWith('.html'));
 assert.ok(pages.length >= 25, 'All expected routes and the error page must be rendered');
 assert.equal(readFileSync(join(output, 'CNAME'), 'utf8').trimEnd(), 'chanso.in', 'Unexpected custom domain in CNAME');
+for (const filename of ['dragon-c.gif', 'dragon-c.webp', 'dragon-c-icon.png', 'dragon-c-social.png']) {
+  assert.ok(existsSync(join(output, 'assets', 'branding', filename)), `Missing brand asset ${filename}`);
+}
 const titles = new Set();
 const descriptions = new Set();
 const canonicalUrls = [];
@@ -25,6 +28,10 @@ for (const page of pages) {
   const directory = relative(output, dirname(filename)).replaceAll('\\', '/');
   const pageUrl = new URL(directory ? `${directory}/` : '', site).href;
   const source = readFileSync(filename, 'utf8');
+  assert.ok(source.includes(`href="${site.pathname}assets/branding/dragon-c-icon.png"`), `New favicon missing in ${filename}`);
+  assert.ok(source.includes(`<source media="(prefers-reduced-motion: no-preference)" srcSet="${site.pathname}assets/branding/dragon-c.gif"`), `Motion-aware CHANSO logo missing in ${filename}`);
+  assert.ok(source.includes(`src="${site.pathname}assets/branding/dragon-c.webp"`), `Static CHANSO logo missing in ${filename}`);
+  assert.doesNotMatch(source, /assets\/branding\/(?:seal-|dragon(?:-480)?\.webp|social-card\.png)/, `Legacy CHANSO logo in ${filename}`);
   const policy = source.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
   const firstResource = source.search(/<(?:script|link)\b/);
   assert.ok(policy && policy.index < firstResource, `CSP must precede scripts and links in ${filename}`);

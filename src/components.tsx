@@ -20,9 +20,18 @@ export function asset(base: string, file: string) {
   return `${base}assets/${file}`;
 }
 
+export function ChansoLogo({ base, width, alt = '', className, priority = false, loading }: {
+  base: string; width: number; alt?: string; className?: string; priority?: boolean; loading?: 'lazy';
+}) {
+  return <picture className={className}>
+    <source media="(prefers-reduced-motion: no-preference)" srcSet={asset(base, 'branding/dragon-c.gif')} />
+    <img src={asset(base, 'branding/dragon-c.webp')} alt={alt} width={width} height={Math.round(width * 311 / 315)} loading={loading} fetchPriority={priority ? 'high' : undefined} />
+  </picture>;
+}
+
 export function Brand({ base }: { base: string }) {
   return <a className="brand" href={base} aria-label="CHANSO Technology Group home">
-    <img src={asset(base, 'branding/seal-80.webp')} alt="" width="42" height="42" />
+    <ChansoLogo base={base} width={42} />
     <span className="wordmark">CHANSO<small>TECHNOLOGY GROUP</small></span>
   </a>;
 }
@@ -117,7 +126,7 @@ export function DragonArt({ base }: { base: string }) {
     <div className="art-cross art-cross-a" />
     <div className="art-cross art-cross-b" />
     <div className="facet facet-a" /><div className="facet facet-b" /><div className="facet facet-c" /><div className="facet facet-d" />
-    <img className="dragon" src={asset(base, 'branding/dragon.webp')} srcSet={`${asset(base, 'branding/dragon-480.webp')} 480w, ${asset(base, 'branding/dragon.webp')} 820w`} sizes="(max-width: 590px) min(65vw, 295px), min(43vw, 569px)" width="820" height="820" alt="" fetchPriority="high" />
+    <ChansoLogo className="dragon" base={base} width={315} priority />
   </div>;
 }
 

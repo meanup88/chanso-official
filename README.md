@@ -1,4 +1,4 @@
-<p align="center"><img src="public/assets/branding/seal-480.webp" width="154" height="154" alt="Official CHANSO Technology Group seal"></p>
+<p align="center"><img src="public/assets/branding/dragon-c.webp" width="154" height="152" alt="CHANSO Technology Group Dragon C logo"></p>
 
 # CHANSO Technology Group
 
