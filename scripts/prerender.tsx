@@ -139,7 +139,8 @@ function metadata(route: (typeof routes)[number]) {
   ];
 
   const indexable = route.kind !== 'missing' && route.indexable !== false;
-  if (!indexable || !origin) tags.push('<meta name="robots" content="noindex">');
+  if (route.kind === 'missing') tags.push('<meta name="robots" content="noindex, nofollow, noarchive">');
+  else if (!indexable || !origin) tags.push('<meta name="robots" content="noindex">');
   if (canonical && route.kind !== 'missing') {
     tags.push(`<link rel="canonical" href="${escape(canonical)}">`, `<meta property="og:url" content="${escape(canonical)}">`);
   }

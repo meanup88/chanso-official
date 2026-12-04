@@ -7,7 +7,7 @@ type Route = {
   name: string;
   title?: string;
   description: string;
-  kind: 'home' | 'divisions' | 'website-development' | 'regional-services' | 'software' | 'captioncraft' | 'work' | 'research' | 'ai' | 'computegrid' | 'admin' | 'clients' | 'about' | 'credentials' | 'contact' | 'division' | 'project' | 'missing';
+  kind: 'home' | 'divisions' | 'website-development' | 'regional-services' | 'software' | 'captioncraft' | 'work' | 'research' | 'ai' | 'computegrid' | 'clients' | 'about' | 'credentials' | 'contact' | 'division' | 'project' | 'missing';
   indexable?: false;
   service?: string;
 };
@@ -36,8 +36,6 @@ export const routes: Route[] = [
   { path: 'research/', kind: 'research', name: 'Research & Innovation', description: 'Explore CHANSO’s research interests in artificial intelligence, machine learning, automation, game technology and conceptual research.' },
   { path: 'ai/', kind: 'ai', name: 'CHANSO AI', description: 'Explore the local-first CHANSO AI assistant for documents, research, verified calculations and project work.' },
   { path: 'computegrid/', kind: 'computegrid', name: 'CHANSO ComputeGrid', description: 'Read the verified ComputeGrid qualification results for CHANSO’s CPU-based neural training research.' },
-  { path: 'admin/', kind: 'admin', name: 'CHANSO administration', description: 'CHANSO administration entry point.', indexable: false },
-  { path: 'admin/computegrid/', kind: 'admin', name: 'ComputeGrid administration', description: 'ComputeGrid administration entry point.', indexable: false },
   { path: 'clients/', kind: 'clients', name: 'Clients & Collaborations', description: 'Discover the ways CHANSO works with businesses, independent creators and publishing partners.' },
   { path: 'about/', kind: 'about', name: 'About CHANSO', description: 'Meet the Nagpur enterprise bringing together technology, creative publishing, independent game development and entrepreneurship.' },
   { path: 'enterprise/', kind: 'credentials', name: 'Enterprise Credentials', description: 'View CHANSO’s public Udyam registration information and registered business activities in Maharashtra, India.' },

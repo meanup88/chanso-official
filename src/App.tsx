@@ -12,7 +12,7 @@ import { categories, projects } from './data/projects';
 import type { Project } from './data/projects';
 import { RegionalServices, WebsiteDevelopment } from './Services';
 import { CaptionCraft, Software } from './Software';
-import { AdminEntry, ChansoAI, ComputeGrid } from './ChansoLabs';
+import { ChansoAI, ComputeGrid } from './ChansoLabs';
 import { breadcrumbsFor, getRoute, pageTitle, regionalServicesPath, softwarePath, websiteDevelopmentPath } from './routes';
 
 function Home({ base }: { base: string }) {
@@ -304,7 +304,6 @@ export default function App({ pathname, base, search = '' }: { pathname: string;
     case 'research': content = <Research base={base} />; break;
     case 'ai': content = <ChansoAI base={base} />; break;
     case 'computegrid': content = <ComputeGrid base={base} />; break;
-    case 'admin': content = <AdminEntry base={base} computegrid={route.path === 'admin/computegrid/'} />; break;
     case 'clients': content = <Clients base={base} />; break;
     case 'about': content = <About base={base} />; break;
     case 'credentials': content = <Credentials />; break;
