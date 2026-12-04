@@ -50,6 +50,10 @@ for (const page of pages) {
   descriptions.add(description);
   assert.ok(source.includes('property="og:title"'), `Open Graph title missing in ${filename}`);
   const noindex = source.includes('name="robots" content="noindex"');
+  if (directory === 'admin' || directory === 'admin/computegrid') {
+    assert.ok(noindex && source.includes('Administration is unavailable on this website.'), `Admin gate missing in ${filename}`);
+    assert.doesNotMatch(source, /<form\b|\/api\/v1\/admin\//i, `Public admin route exposes authentication UI in ${filename}`);
+  }
   if (page.name === '404.html' || !process.env.SITE_URL) assert.ok(noindex, `Expected noindex in ${filename}`);
   if (page.name === '404.html') assert.ok(!source.includes('rel="canonical"'), '404 must not declare a canonical URL');
   if (process.env.SITE_URL && page.name !== '404.html') {

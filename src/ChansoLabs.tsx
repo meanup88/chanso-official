@@ -1,6 +1,17 @@
 import { Clock3, FileSearch, Network, ShieldCheck } from 'lucide-react';
 import { Heading, PageIntro } from './components';
 
+export function AdminEntry({ base, computegrid }: { base: string; computegrid: boolean }) {
+  return <>
+    <PageIntro label="Restricted access" title={computegrid ? 'ComputeGrid administration' : 'CHANSO administration'}>Administration is unavailable on this website. Use the installed CHANSO AI workspace and its founder verification to access authorized diagnostics.</PageIntro>
+    <section className="wrap content-section" aria-label="Related pages">
+      <a className="button button-secondary" href={base + (computegrid ? 'computegrid/' : 'admin/computegrid/')}>
+        {computegrid ? 'View the public ComputeGrid report' : 'ComputeGrid administration'}
+      </a>
+    </section>
+  </>;
+}
+
 export function ChansoAI({ base }: { base: string }) {
   return <>
     <PageIntro label="CHANSO AI Labs" title="CHANSO AI">A local-first assistant in development for research, writing and project work.</PageIntro>
