@@ -12,6 +12,7 @@ import { categories, projects } from './data/projects';
 import type { Project } from './data/projects';
 import { RegionalServices, WebsiteDevelopment } from './Services';
 import { CaptionCraft, Software } from './Software';
+import { ChansoAI, ComputeGrid } from './ChansoLabs';
 import { breadcrumbsFor, getRoute, pageTitle, regionalServicesPath, softwarePath, websiteDevelopmentPath } from './routes';
 
 function Home({ base }: { base: string }) {
@@ -169,6 +170,7 @@ function Research({ base }: { base: string }) {
     <PageIntro label="Research & innovation" title="Exploration before implementation.">CHANSO investigates emerging technologies through prototypes, experiments and independent conceptual work.</PageIntro>
     <section className="wrap content-section" aria-label="Research areas">
       <div className="panel research-feature"><div><Eyebrow>CHANSO AI Labs</Eyebrow><h2>Applied AI and automation</h2><p>Our current focus is identifying specific workflows that would benefit from research into generative AI, data analysis and automation.</p><a className="text-link" href={base + 'work/ai-exploration/'}>Explore applied AI research</a></div><ResearchIllustration /></div>
+      <div className="button-row ancillary"><a className="button button-secondary" href={base + 'ai/'}>CHANSO AI</a><a className="button button-secondary" href={base + 'computegrid/'}>CHANSO ComputeGrid</a></div>
       <div className="research-grid">{researchAreas.map(([title, description]) => <article className="panel" key={title}><FlaskConical className="panel-icon" size={24} aria-hidden="true" /><h2>{title}</h2><p>{description}</p></article>)}</div>
       <div className="panel ancillary"><h2>Conceptual research</h2><p>Philosophical hypotheses are speculative frameworks. Scientific findings require evidence, testing and independent review.</p></div>
     </section>
@@ -300,6 +302,8 @@ export default function App({ pathname, base, search = '' }: { pathname: string;
       break;
     }
     case 'research': content = <Research base={base} />; break;
+    case 'ai': content = <ChansoAI base={base} />; break;
+    case 'computegrid': content = <ComputeGrid base={base} />; break;
     case 'clients': content = <Clients base={base} />; break;
     case 'about': content = <About base={base} />; break;
     case 'credentials': content = <Credentials />; break;
